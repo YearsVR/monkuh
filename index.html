@@ -47,11 +47,21 @@ ol { padding:10px 0 0 28px; }
 <details>
 <summary>&gt; how to install on Quest</summary>
 <ol>
+<li>OPTION 1 (most convenient long-term) (requires PC):</li>
 <li>Turn on Developer Mode for your headset in the Meta Horizon phone app.</li>
 <li>Install SideQuest on your computer.</li>
 <li>Plug in the headset and allow USB debugging inside it.</li>
 <li>In SideQuest, choose 'Install APK file from folder' and pick Monkuh.apk.</li>
 <li>In the headset, open your app library and look under Unknown Sources.</li>
+<li></li>
+<li>OPTION 2 (Quest only):</li>
+<li>Turn on Developer Mode for your headset in the Meta Horizon phone app.</li>
+<li>Install 'Mobile VR Station' on your headset.</li>
+<li>Allow all file access.</li>
+<li>In Mobile VR Station, follow these folders: Configuration Wizard -> Show All Options -> Configure Manage All Files -> Open Files All</li>
+<li>In the opened window, your Downloads folder should be showing. Tap on the Monkuh.apk file.</li>
+<li>When asked to install/update the app, select the 'Install' or 'Update' button.</li>
+<li>When finished downloading, click open. Further app-openings can be done by opening the quest menu, tapping on the three dots and three lines button, then clicking 'Unknown Sources'.</li>
 </ol>
 </details>
 <p class='small'><a id='all' href='#'>all versions</a></p>
@@ -84,7 +94,7 @@ fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/releases/latest')
   .catch(function () {});
 
 var lines = [
-  '{t} Monkuh version 0.1.0-vr (dev@jungle) (gcc 12.2.0) #1 SMP PREEMPT',
+  '{t} Monkuh version 0.0.1-vr (dev@jungle) (gcc 12.2.0) #1 SMP PREEMPT',
   '{t} CPU0: ARM64 Cortex-class processor, 8 cores detected',
   '{t} Memory: 8192MB available, 64MB reserved for banana buffer',
   '{t} Calibrating delay loop... 5999.88 BogoBananas',
