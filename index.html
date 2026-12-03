@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>MONKUH</title>
+<link href='https://fonts.googleapis.com/css2?family=VT323&display=swap' rel='stylesheet'>
+<style>
+@font-face { font-family: 'IBMBIOS'; src: url('fonts/PxPlus_IBM_BIOS.ttf'); }
+:root { --green:#8CFFA8; --text:#B8FFCC; --dim:#2E9E55; --warn:#FFD35A; --fail:#FF6B5A; --screen:#030805; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#000; color:var(--text); font-family:'IBMBIOS','VT323',monospace; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+.bezel { width:100%; max-width:960px; background:#050605; border:2px solid #111611; border-radius:10px; padding:18px; box-shadow:0 0 90px rgba(115,255,158,.18); }
+.screen { position:relative; background:var(--screen); min-height:82vh; padding:22px 16px; display:flex; flex-direction:column; align-items:center; gap:22px; overflow:hidden; text-shadow:0 0 6px rgba(140,255,168,.45); }
+.screen::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.28) 3px 4px); }
+#log { width:100%; height:300px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; font-size:12px; line-height:1.5; }
+#log div { white-space:pre-wrap; word-break:break-word; }
+.dim { color:var(--dim); } .ok { color:var(--green); } .warn { color:var(--warn); }
+#logo { color:var(--green); font-family:'IBMBIOS',monospace; font-size:clamp(6px,1.8vw,15px); line-height:1.15; }
+#bar { font-size:clamp(8px,1.7vw,13px); white-space:pre-wrap; text-align:center; }
+#menu { display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center; }
+.hidden { visibility:hidden; }
+.btn { display:inline-block; color:var(--green); background:#030D05; border:3px solid var(--green); padding:16px 28px; font-size:clamp(16px,4vw,30px); text-decoration:none; text-shadow:none; position:relative; z-index:2; }
+.btn:hover, .btn:focus-visible { background:var(--green); color:#030D05; outline:none; }
+.small { font-size:11px; line-height:1.8; color:var(--dim); }
+.small a { color:var(--green); position:relative; z-index:2; }
+details { max-width:600px; text-align:left; font-size:11px; line-height:1.9; position:relative; z-index:2; }
+summary { cursor:pointer; color:var(--green); text-align:center; }
+ol { padding:10px 0 0 28px; }
+#cursor { animation:blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity:0; } }
+</style>
+</head>
+<body>
+<main class='bezel'>
+<div class='screen'>
+<div id='log' aria-hidden='true'></div>
+<pre id='logo' aria-label='MONKUH'> __  __   ___   _   _  _  __ _   _  _   _ 
+|  \/  | / _ \ | \ | || |/ /| | | || | | |
+| |\/| || | | ||  \| || ' / | | | || |_| |
+| |  | || |_| || |\  || . \ | |_| ||  _  |
+|_|  |_| \___/ |_| \_||_|\_\ \___/ |_| |_|</pre>
+<div id='bar'></div>
+<div id='menu'>
+<a class='btn' id='download' href='#'>[ DOWNLOAD APK ]</a>
+<p class='small' id='info'>latest build</p>
+<details>
+<summary>&gt; how to install on Quest</summary>
+<ol>
+<li>Turn on Developer Mode for your headset in the Meta Horizon phone app.</li>
+<li>Install SideQuest on your computer.</li>
+<li>Plug in the headset and allow USB debugging inside it.</li>
+<li>In SideQuest, choose 'Install APK file from folder' and pick Monkuh.apk.</li>
+<li>In the headset, open your app library and look under Unknown Sources.</li>
+</ol>
+</details>
+<p class='small'><a id='all' href='#'>all versions</a></p>
+<p>monkuh login: <span id='cursor'>_</span></p>
+</div>
+<p class='small'>Fan game. Not affiliated with Gorilla Tag or Another Axiom.<br>PxPlus IBM BIOS font by VileR (CC BY-SA 4.0)</p>
+</div>
+</main>
+<script>
+// Only edit these if you use a custom domain or test the page on your own PC.
+var OWNER = 'YOUR-GITHUB-USERNAME';
+var REPO = 'monkuh';
+var APK = 'Monkuh.apk';
+
+if (location.hostname.endsWith('.github.io')) {
+  OWNER = location.hostname.split('.')[0];
+  REPO = location.pathname.split('/')[1] || location.hostname;
+}
+var releases = 'https://github.com/' + OWNER + '/' + REPO + '/releases';
+document.getElementById('download').href = releases + '/latest/download/' + APK;
+document.getElementById('all').href = releases;
+
+fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/releases/latest')
+  .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+  .then(function (rel) {
+    var file = rel.assets.find(function (a) { return a.name === APK; });
+    if (!file) return;
+    document.getElementById('info').textContent = rel.tag_name + '  |  ' + (file.size / 1048576).toFixed(1) + ' MB  |  ' + new Date(rel.published_at).toLocaleDateString();
+  })
+  .catch(function () {});
+
+var lines = [
+  '{t} Monkuh version 0.1.0-vr (dev@jungle) (gcc 12.2.0) #1 SMP PREEMPT',
+  '{t} CPU0: ARM64 Cortex-class processor, 8 cores detected',
+  '{t} Memory: 8192MB available, 64MB reserved for banana buffer',
+  '{t} Calibrating delay loop... 5999.88 BogoBananas',
+  '{t} NET: Registered protocol family 2 (PUN2)',
+  '{t} xr-input: left controller detected on usb-0',
+  '{t} xr-input: right controller detected on usb-1',
+  '{t} Mounting root filesystem...',
+  '[  OK  ] Reached target Basic System.',
+  '[  OK  ] Started Gravity Daemon.',
+  '[  OK  ] Started Branch Physics Service.',
+  '[  OK  ] Started Photon Realtime Client.',
+  '[  OK  ] Started Voice Chat Daemon.',
+  '[ WARN ] Cosmetic cache is empty, continuing without it.',
+  '[  OK  ] Finished Monkey Rig Initialization.',
+  '[  OK  ] Started Tree Collision Watcher.',
+  '[  OK  ] Reached target Graphical Interface.'
+];
+var log = document.getElementById('log'), bar = document.getElementById('bar');
+var logo = document.getElementById('logo'), menu = document.getElementById('menu');
+var skip = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var time = 0, i = 0, progress = 0;
+logo.className = menu.className = 'hidden';
+addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === ' ') skip = true; });
+document.querySelector('.screen').addEventListener('click', function () { skip = true; });
+
+function addLine(text) {
+  time += Math.random() * 0.02;
+  var row = document.createElement('div');
+  row.innerHTML = text
+    .replace('{t}', '<span class=dim>[' + time.toFixed(6).padStart(12) + ']</span>')
+    .replace('[  OK  ]', '[<span class=ok>  OK  </span>]')
+    .replace('[ WARN ]', '[<span class=warn> WARN </span>]');
+  log.appendChild(row);
+}
+function drawBar() {
+  var filled = Math.floor(progress * 24);
+  bar.innerHTML = '[' + '#'.repeat(filled) + '<span class=dim>' + '-'.repeat(24 - filled) + '</span>] ' + Math.round(progress * 100) + '%';
+}
+function boot() {
+  if (skip) { while (i < lines.length) addLine(lines[i++]); progress = 1; }
+  if (i < lines.length) { addLine(lines[i++]); setTimeout(boot, 60); return; }
+  logo.className = '';
+  drawBar();
+  if (progress < 1) { progress = Math.min(1, progress + 0.05); setTimeout(boot, 70); return; }
+  menu.className = '';
+}
+boot();
+</script>
+</body>
+</html>
